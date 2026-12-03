@@ -196,7 +196,7 @@ footer img{height:80px;margin-bottom:8px}
  <header><h3>طلبك 🛒</h3><button onclick="closeCart()">×</button></header>
  <div class="ls" id="ls"></div>
  <footer><div class="tot"><span>الإجمالي</span><span id="tot">0 ج</span></div>
- <input id="nm" placeholder="الاسم"><input id="ad" placeholder="العنوان (للتوصيل)">
+ <input id="nm" placeholder="الاسم"><input id="ph" placeholder="رقم الموبايل" inputmode="tel"><input id="ad" placeholder="العنوان (للتوصيل)"><div id="st" style="color:#8be3a8;font-size:13px;text-align:center;min-height:18px;margin-bottom:8px"></div>
  <button class="btn p" style="width:100%;justify-content:center" onclick="send()">أرسل الطلب على واتساب</button></footer>
 </div></div>
 <script>
@@ -240,13 +240,18 @@ function chg(k,d){cart[k].q+=d;if(cart[k].q<=0)delete cart[k];save()}
 document.addEventListener('click',e=>{const b=e.target.closest('.pc button');if(!b)return;const k=b.dataset.n;cart[k]=cart[k]||{p:+b.dataset.p,q:0};cart[k].q++;save();b.classList.remove('add');void b.offsetWidth;b.classList.add('add')});
 function openCart(){document.getElementById('dr').classList.add('on')}
 function closeCart(){document.getElementById('dr').classList.remove('on')}
+const SHEET='https://script.google.com/macros/s/AKfycbyhMbkDbhI3wly9PQk2Twj2h2duM6COsaN7SMN4XXOgORoAB_zed2-gyGDP8bupKlnZKg/exec';
 function send(){
  const ks=Object.keys(cart);if(!ks.length){return}
- let t=0;let m='أهلاً حواوشي الملوك، عايز أطلب:\n';
- ks.forEach(k=>{m+=`• ${k} × ${cart[k].q} = ${cart[k].q*cart[k].p} ج\n`;t+=cart[k].q*cart[k].p});
+ let t=0;let m='أهلاً حواوشي الملوك، عايز أطلب:\n';let ord='';
+ ks.forEach(k=>{const line=`${k} × ${cart[k].q} = ${cart[k].q*cart[k].p} ج`;m+=`• ${line}\n`;ord+=line+' | ';t+=cart[k].q*cart[k].p});
  m+=`\nالإجمالي: ${t} ج (مش شامل التوصيل)`;
- const nm=document.getElementById('nm').value.trim(),ad=document.getElementById('ad').value.trim();
- if(nm)m+=`\nالاسم: ${nm}`;if(ad)m+=`\nالعنوان: ${ad}`;
+ const nm=document.getElementById('nm').value.trim(),ph=document.getElementById('ph').value.trim(),ad=document.getElementById('ad').value.trim();
+ if(nm)m+=`\nالاسم: ${nm}`;if(ph)m+=`\nالموبايل: ${ph}`;if(ad)m+=`\nالعنوان: ${ad}`;
+ try{
+  const u=SHEET+'?name='+encodeURIComponent(nm)+'&phone='+encodeURIComponent(ph)+'&address='+encodeURIComponent(ad)+'&order='+encodeURIComponent(ord)+'&total='+t+'&notes=';
+  fetch(u,{mode:'no-cors'}).then(()=>{document.getElementById('st').textContent='تم تسجيل طلبك ✓'}).catch(()=>{});
+ }catch(e){}
  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(m),'_blank');
 }
 render();
